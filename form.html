@@ -1,0 +1,216 @@
+<!-- Scout Life outing intake page. Drop into a page on scoutlife.org (WordPress "Custom HTML" block works).
+     Edit the CONFIG block in the script: API_URL, WAIVER_URL, TURNSTILE_SITE_KEY (also in the data-sitekey attribute below). -->
+<div id="sl-intake">
+<style>
+#sl-intake{max-width:760px;margin:0 auto;font:16px/1.45 system-ui,sans-serif;color:#222}
+#sl-intake fieldset{border:1px solid #ccc;border-radius:8px;margin:0 0 20px;padding:16px}
+#sl-intake legend{font-weight:700;padding:0 8px}
+#sl-intake label{display:block;font-weight:600;margin:10px 0 4px}
+#sl-intake input,#sl-intake select,#sl-intake textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #888;border-radius:6px;font:inherit}
+#sl-intake .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sl-intake .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+#sl-intake .person{border:1px solid #bbb;border-radius:8px;padding:12px;margin-bottom:14px;background:#fafafa}
+#sl-intake .person h4{margin:0 0 4px;display:flex;justify-content:space-between}
+#sl-intake .radios label{display:inline-block;font-weight:400;margin-right:16px}
+#sl-intake .radios input{width:auto}
+#sl-intake button,#sl-intake a.btn{display:inline-block;padding:10px 18px;border:0;border-radius:6px;background:#0b4f8a;color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+#sl-intake button.secondary{background:#e8eef5;color:#0b4f8a}
+#sl-intake button.link{background:none;color:#b00;padding:0}
+#sl-intake button:disabled{opacity:.5}
+#sl-intake .hp{position:absolute;left:-9999px}
+#sl-intake .msg{padding:12px;border-radius:6px;margin-top:12px}
+#sl-intake .err{background:#fde8e8;color:#8a1111}
+#sl-intake .ok{background:#e6f4ea;color:#14532d}
+#sl-intake small,#sl-intake .hint{color:#555}
+#sl-intake ol.steps{padding-left:22px;margin:8px 0}
+#sl-intake ol.steps li{margin-bottom:6px}
+#sl-intake .intro{background:#f4f7fb;border-radius:8px;padding:16px;margin-bottom:20px}
+@media(max-width:560px){#sl-intake .row,#sl-intake .row3{grid-template-columns:1fr}}
+</style>
+
+<div class="intro">
+  <h2 style="margin-top:0">Share your unit's outing with Scout Life</h2>
+  <p>Thank you for your interest in working with Scout Life magazine. Here's what we need from you:</p>
+  <ol class="steps">
+    <li>Take a portrait of each participant, youth and adult. Head and shoulders, good light, facing the camera.</li>
+    <li>For each person, note their first and last name and their rank (youth) or volunteer position (adults).</li>
+    <li>Collect a signed publicity waiver for each participant. A parent or guardian signs for anyone under 18.</li>
+    <li>Fill out this page, then upload your outing photos when prompted.</li>
+  </ol>
+  <p style="margin-bottom:0">Thank you for sharing your Scouting adventure with us.</p>
+</div>
+
+<fieldset>
+  <legend>Publicity waiver</legend>
+  <p>Download the fillable PDF, complete it, and save it as <strong>consent_Last name_First name.pdf</strong> (for example, consent_Smith_Jane.pdf).</p>
+  <p class="hint">Sign on screen by typing or drawing your signature, or print, sign and scan.</p>
+  <a class="btn" id="waiverLink" href="#" download>Download waiver (PDF)</a>
+</fieldset>
+
+<form id="slForm" novalidate>
+  <fieldset>
+    <legend>Your unit</legend>
+    <div class="row3">
+      <div><label for="unitType">Unit type</label>
+        <select id="unitType" name="unitType" required>
+          <option value="">Select…</option><option>Pack</option><option>Troop</option><option>Crew</option><option>Ship</option>
+        </select></div>
+      <div><label for="unitNumber">Unit number</label><input id="unitNumber" name="unitNumber" required maxlength="10" placeholder="123"></div>
+      <div><label for="city">Home city</label><input id="city" name="city" required maxlength="60" placeholder="Springfield"></div>
+    </div>
+    <div style="max-width:140px"><label for="state">State</label><input id="state" name="state" required maxlength="2" pattern="[A-Za-z]{2}" placeholder="IL"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>The outing</legend>
+    <label for="outingDesc">What did your unit do?</label>
+    <textarea id="outingDesc" name="outingDesc" rows="4" required maxlength="1500" placeholder="Weekend backpacking trip with a service project"></textarea>
+    <div class="row">
+      <div><label for="outingLoc">Where did it take place?</label><input id="outingLoc" name="outingLoc" required maxlength="200" placeholder="Shawnee National Forest, IL"></div>
+      <div><label for="outingDate">Date(s)</label><input id="outingDate" name="outingDate" required maxlength="60" placeholder="Oct 10–12, 2026"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Adult contact</legend>
+    <div class="row">
+      <div><label for="contactName">Name</label><input id="contactName" name="contactName" required maxlength="80" placeholder="Pat Johnson"></div>
+      <div><label for="contactPosition">Volunteer position</label><input id="contactPosition" name="contactPosition" required maxlength="80" placeholder="Scoutmaster"></div>
+    </div>
+    <div class="row">
+      <div><label for="contactEmail">Email</label><input id="contactEmail" name="contactEmail" type="email" required maxlength="120"></div>
+      <div><label for="contactPhone">Phone</label><input id="contactPhone" name="contactPhone" type="tel" required maxlength="30"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Participants</legend>
+    <p class="hint">One entry per person, youth and adults. Attach each person's waiver here, or upload them all together in the next section.</p>
+    <div id="people"></div>
+    <button type="button" class="secondary" id="addPerson">+ Add another participant</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Bulk waiver upload</legend>
+    <p class="hint">Have all your waivers in one folder? Upload them together as a zip file or select multiple files. Skip this if you attached waivers above.</p>
+    <input id="bulkWaivers" type="file" multiple accept=".pdf,.zip,.jpg,.jpeg,.png,.heic,application/pdf,application/zip,image/*">
+  </fieldset>
+
+  <fieldset>
+    <label style="font-weight:400"><input type="checkbox" id="consent" style="width:auto"> I'm the adult leader for this unit and have uploaded or will upload a signed waiver for every participant.</label>
+    <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" style="margin-top:14px"></div>
+  </fieldset>
+
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit" id="submitBtn">Submit and continue to photo upload</button>
+  <div id="status" role="status" aria-live="polite"></div>
+</form>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+(function () {
+  // ===== CONFIG =====
+  var API_URL = "https://YOUR-SERVER.example.org/api/submit";
+  var WAIVER_URL = "/path/to/Publicity_Waiver_and_Release_fillable.pdf";
+  var MAX_EDGE = 1600;          // portraits are shrunk in the browser before upload
+  // ==================
+  document.getElementById("waiverLink").href = WAIVER_URL;
+
+  var YOUTH = ["Lion","Tiger","Wolf","Bear","Webelos","Arrow of Light","Scout","Tenderfoot","Second Class","First Class","Star","Life","Eagle","Venturer","Discovery","Pathfinder","Summit","Sea Scout"];
+  var ADULT = ["Cubmaster","Den Leader","Assistant Cubmaster","Scoutmaster","Assistant Scoutmaster","Crew Advisor","Associate Advisor","Skipper","Mate","Committee Chair","Committee Member","Unit Leader","Parent/Guardian"];
+  var peopleEl = document.getElementById("people"), count = 0;
+
+  function opts(list){ return list.map(function(x){return '<option value="'+x+'">';}).join(""); }
+
+  function addPerson() {
+    var n = count++;
+    var d = document.createElement("div");
+    d.className = "person"; d.dataset.n = n;
+    d.innerHTML =
+      '<h4><span class="num"></span><button type="button" class="link rm">Remove</button></h4>' +
+      '<div class="row"><div><label>First name</label><input data-f="first" required maxlength="40"></div>' +
+      '<div><label>Last name</label><input data-f="last" required maxlength="40"></div></div>' +
+      '<div class="row"><div><label>Youth or adult</label><select data-f="kind"><option value="youth">Youth</option><option value="adult">Adult</option></select></div>' +
+      '<div><label>Rank or volunteer position</label><input data-f="role" required maxlength="60" list="dl'+n+'"><datalist id="dl'+n+'">'+opts(YOUTH)+'</datalist></div></div>' +
+      '<div class="row"><div><label>Portrait photo</label><input data-f="photo" type="file" accept="image/*" required></div>' +
+      '<div><label>Signed waiver (optional here)</label><input data-f="waiver" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,application/pdf,image/*"></div></div>';
+    peopleEl.appendChild(d);
+    d.querySelector('[data-f="kind"]').addEventListener("change", function () {
+      d.querySelector("datalist").innerHTML = opts(this.value === "adult" ? ADULT : YOUTH);
+    });
+    d.querySelector(".rm").addEventListener("click", function () { d.remove(); renumber(); });
+    renumber();
+  }
+  function renumber() {
+    var ps = peopleEl.querySelectorAll(".person");
+    ps.forEach(function (p, i) {
+      p.querySelector(".num").textContent = "Participant " + (i + 1);
+      p.querySelector(".rm").style.display = ps.length > 1 ? "" : "none";
+    });
+  }
+  document.getElementById("addPerson").addEventListener("click", addPerson);
+  addPerson();
+
+  function shrink(file) {
+    return new Promise(function (resolve) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, MAX_EDGE / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { URL.revokeObjectURL(url); resolve(b || file); }, "image/jpeg", 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  var form = document.getElementById("slForm"), status = document.getElementById("status"), btn = document.getElementById("submitBtn");
+  function say(cls, html){ status.innerHTML = '<div class="msg '+cls+'">'+html+'</div>'; }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault(); status.innerHTML = "";
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!document.getElementById("consent").checked) { say("err", "Please confirm the waiver statement."); return; }
+    var tokenEl = form.querySelector('[name="cf-turnstile-response"]');
+    if (!tokenEl || !tokenEl.value) { say("err", "Please complete the captcha."); return; }
+
+    btn.disabled = true; say("ok", "Preparing files…");
+    try {
+      var fd = new FormData();
+      ["unitType","unitNumber","city","state","outingDesc","outingLoc","outingDate","contactName","contactPosition","contactEmail","contactPhone","website"]
+        .forEach(function (k) { fd.append(k, form.elements[k].value); });
+      fd.append("captchaToken", tokenEl.value);
+      var ps = peopleEl.querySelectorAll(".person");
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i], g = function (f) { return p.querySelector('[data-f="'+f+'"]'); };
+        fd.append("p_first_" + i, g("first").value.trim());
+        fd.append("p_last_" + i, g("last").value.trim());
+        fd.append("p_type_" + i, g("kind").value);
+        fd.append("p_role_" + i, g("role").value.trim());
+        var blob = await shrink(g("photo").files[0]);
+        fd.append("p_photo_" + i, blob, "portrait.jpg");
+        var wf = g("waiver").files[0];
+        if (wf) fd.append("p_waiver_" + i, wf, wf.name);
+      }
+      fd.append("count", ps.length);
+      var bulk = document.getElementById("bulkWaivers").files;
+      for (var j = 0; j < bulk.length; j++) fd.append("bulk_waivers", bulk[j], bulk[j].name);
+
+      say("ok", "Uploading… this can take a few minutes if you attached many waivers. Please keep this page open.");
+      var res = await fetch(API_URL, { method: "POST", body: fd });
+      var data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || "Upload failed");
+      form.style.display = "none";
+      say("ok", "<strong>Thank you. We have your information.</strong>" +
+        (data.uploadUrl ? '<p>Next, upload the photos your unit took on the outing. Original, full-size files are best.</p><p><a class="btn" href="'+data.uploadUrl+'" target="_blank" rel="noopener">Upload outing photos</a></p>' : ""));
+    } catch (err) {
+      say("err", "Sorry, something went wrong: " + err.message + ". Please try again.");
+      btn.disabled = false;
+      if (window.turnstile) try { window.turnstile.reset(); } catch (x) {}
+    }
+  });
+})();
+</script>
+</div>
