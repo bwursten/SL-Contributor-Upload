@@ -11,7 +11,7 @@ const {
   BOX_ROOT_FOLDER_ID,            // parent folder for all unit folders
   BOX_FILE_REQUEST_TEMPLATE_ID,  // ID of a Box File Request (upload link) to copy per unit; optional
   TURNSTILE_SECRET,              // Cloudflare Turnstile secret key; captcha is skipped if unset (dev only)
-  ALLOWED_ORIGIN = "https://scoutlife.org",
+  ALLOWED_ORIGIN = "https://bwursten.github.io/SL-Contributor-Upload/",
   PORT = 3000,
 } = process.env;
 
